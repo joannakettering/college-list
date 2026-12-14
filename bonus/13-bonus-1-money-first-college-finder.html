@@ -148,7 +148,6 @@ table.a5 .togli { padding: 6px 10px; min-height: 38px; }
 <header class="app"><div class="in"><div class="et"></div><h1></h1><div class="sub"></div></div></header>
 <main><div class="in">
 <section class="card" id="testata">
-  <p class="pill" id="data_dati"></p>
   <p id="conti"></p>
   <p class="muted" id="nota_dati"></p>
   <div class="row schede">
@@ -749,7 +748,7 @@ function mostra(id) {
 
 function testi() {
   const set = (id, k, d) => { const e = $("#" + id); if (e) e.textContent = T(k, d); };
-  $("#data_dati").textContent = T("data_dati", "Data:") + " College Scorecard, " + T("aggiornato", "file updated") + " " + DATI.date.scorecard + " (" + DATI.date.anni + ")" +
+  if ($("#data_dati")) $("#data_dati").textContent = T("data_dati", "Data:") + " College Scorecard, " + T("aggiornato", "file updated") + " " + DATI.date.scorecard + " (" + DATI.date.anni + ")" +
     (DATI.date.profili ? " · " + T("profili_data", "profiles last checked") + " " + DATI.date.profili : "");
   const np = Object.keys(PROF).filter((id) => BYID[id]).length;
   $("#conti").textContent = C.length.toLocaleString("en-US") + " " + T("conti_college", "colleges, every one in the book") + (np ? " · " + T("conti_profili", "sourced profiles for") + " " + np + " " + T("conti_di", "of them so far") : "");
