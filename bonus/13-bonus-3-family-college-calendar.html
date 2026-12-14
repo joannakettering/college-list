@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App</title>
+<style>
+:root { --acc: #1f3a5f; --sec: #e9b949; --ok: #1e7d4f; --ko: #b3261e; --bg: #f5f6f8; --card: #ffffff;
+  --ink: #1b1f24; --muted: #5f6873; --line: #dde1e6; --r: 14px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%; }
+header.app { background: var(--acc); color: #fff; padding: 18px 16px 16px; }
+header.app .in, main .in, footer.app .in { max-width: 860px; margin: 0 auto; }
+header.app .et { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--sec); }
+header.app h1 { margin: 4px 0 2px; font-size: 24px; line-height: 1.15; }
+header.app .sub { opacity: .9; font-size: 14px; }
+main { padding: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; margin: 0 0 14px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+h2 { font-size: 19px; margin: 0 0 10px; color: var(--acc); }
+h3 { font-size: 16px; margin: 14px 0 6px; }
+.muted { color: var(--muted); font-size: 14px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.grow { flex: 1 1 auto; }
+button, .btn { font: inherit; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; background: var(--acc);
+  color: #fff; font-weight: 600; min-height: 44px; }
+button.sec, .btn.sec { background: #e8ecf1; color: var(--ink); }
+button.ghost { background: transparent; color: var(--acc); border: 1px solid var(--line); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--sec); outline-offset: 2px; }
+input[type=text], input[type=number], input[type=date], select, textarea { font: inherit; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff; min-height: 44px; width: 100%; }
+label.lab { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 14px; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #eef2f7; color: var(--acc);
+  font-size: 12px; font-weight: 600; }
+.bar { height: 10px; background: #e8ecf1; border-radius: 999px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--ok); width: 0; transition: width .3s; }
+.ok { color: var(--ok); } .ko { color: var(--ko); }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th { text-align: left; background: #eef2f7; padding: 8px; }
+table.t td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+footer.app { padding: 18px 16px 30px; color: var(--muted); font-size: 12px; }
+footer.app p { margin: 4px 0; }
+.nascosto { display: none !important; }
+.modale { position: fixed; inset: 0; background: rgba(10,15,25,.55); display: flex; align-items: center;
+  justify-content: center; padding: 16px; z-index: 50; }
+.modale .card { max-width: 440px; width: 100%; }
+#porta { min-height: 60vh; display: flex; align-items: center; justify-content: center; }
+#porta .card { max-width: 420px; width: 100%; }
+@media (max-width: 520px) { header.app h1 { font-size: 21px; } main { padding: 12px; } .card { padding: 14px; } }
+@media print { header.app, footer.app, button { display: none !important; } body { background: #fff; } .card { border: 0; box-shadow: none; } }
+
+#intro p { margin: 0 0 6px; }
+.schede { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.tab { background: #e8ecf1; color: var(--ink); padding: 10px 8px; line-height: 1.2; }
+.tab.attiva { background: var(--acc); color: #fff; }
+.voci { list-style: none; margin: 0; padding: 0; }
+.voce { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.voce:first-child { border-top: 0; padding-top: 2px; }
+.quando { font-weight: 700; color: var(--acc); font-size: 14px; line-height: 1.5; }
+.cosa p { margin: 0; overflow-wrap: anywhere; }
+.cosa .nota { font-weight: 600; }
+.meta { font-size: 13px; color: var(--muted); margin-top: 4px !important; line-height: 1.6; }
+.meta a { color: var(--acc); }
+.pill.p-ufficiale { background: #e3f1e8; color: var(--ok); }
+.pill.p-anticipated, .pill.p-projected { background: #eef2f7; color: var(--acc); }
+.pill.p-scuola { background: #fbeedb; color: #8a5410; }
+.pill.p-controlla { background: #fdecea; color: var(--ko); }
+.voce.t-scuola .quando { color: #8a5410; }
+h3.fase { font-size: 14px; letter-spacing: .04em; color: var(--muted); margin: 22px 4px 8px; font-weight: 700; }
+h3.fase:first-of-type { margin-top: 6px; }
+.mese h3 { margin: 0 0 8px; color: var(--acc); font-size: 17px; }
+.nota-mese { font-weight: 600; margin: 4px 0 8px; }
+#mese_titolo { margin-bottom: 2px; }
+#mese_sotto { margin: 0 0 10px; }
+.griglia2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.piccolo { font-size: 13px; margin: 10px 0 0; }
+#sc_err { min-height: 1.2em; margin: 8px 0; }
+.conta { margin: 4px 4px 6px; }
+.aiuti { background: #fbeedb; border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; font-weight: 600; }
+.scuola h3 { margin: 0 0 6px; color: var(--acc); overflow-wrap: anywhere; }
+.scuola ul { margin: 0 0 10px; padding-left: 18px; }
+.scuola li span { color: var(--muted); }
+.spunta { display: flex; gap: 10px; align-items: center; margin: 12px 0; font-weight: 600; }
+.spunta input { width: 22px; height: 22px; flex: none; }
+.stampa-titolo { display: none; }
+@media (max-width: 620px) { .schede { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) {
+  .voce { grid-template-columns: 64px 1fr; gap: 10px; }
+  .quando { font-size: 13px; }
+  .griglia2 { grid-template-columns: 1fr; }
+}
+@media print {
+  #intro, #v_mese, #v_scuole, #v_esporta, #v_mesi > .intesta { display: none !important; }
+  #v_mesi, #v_mesi.nascosto { display: block !important; }
+  main { padding: 0; }
+  .stampa-titolo { display: block; font-size: 20px; margin: 0 0 8px; }
+  .mese { break-inside: avoid; padding: 6px 0; margin: 0 0 6px; }
+  body.stampa-mesi .mese { break-after: page; }
+  h3.fase { margin: 12px 0 4px; }
+  .meta a { color: inherit; text-decoration: none; }
+  .voce { grid-template-columns: 90px 1fr; padding: 5px 0; }
+}
+
+</style></head>
+<body>
+<header class="app"><div class="in"><div class="et"></div><h1></h1><div class="sub"></div></div></header>
+<main><div class="in">
+<section class="card" id="intro">
+  <p id="intro_testo" data-t="intro"></p>
+  <label class="lab" for="anno" data-t="l_anno"></label>
+  <select id="anno"></select>
+  <nav class="schede" aria-label="Views">
+    <button id="tab_mese" type="button" class="tab" data-t="tab_mese"></button>
+    <button id="tab_mesi" type="button" class="tab" data-t="tab_mesi"></button>
+    <button id="tab_scuole" type="button" class="tab" data-t="tab_scuole"></button>
+    <button id="tab_esporta" type="button" class="tab" data-t="tab_esporta"></button>
+  </nav>
+</section>
+
+<section id="v_mese" class="vista">
+  <div class="card">
+    <h2 id="mese_titolo"></h2>
+    <p id="mese_sotto" class="muted"></p>
+    <p id="mese_nota" class="nota-mese nascosto"></p>
+    <ul id="mese_lista" class="voci"></ul>
+  </div>
+</section>
+
+<section id="v_mesi" class="vista nascosto">
+  <div class="card intesta">
+    <h2 data-t="h_mesi"></h2>
+    <p class="muted" data-t="mesi_spiega"></p>
+    <button id="mostra_prima" type="button" class="ghost nascosto"></button>
+  </div>
+  <div id="calendario"></div>
+</section>
+
+<section id="v_scuole" class="vista nascosto">
+  <div class="card">
+    <h2 data-t="h_scuole"></h2>
+    <p class="muted" data-t="scuole_spiega"></p>
+    <label class="lab" for="sc_nome" data-t="l_sc_nome"></label>
+    <input id="sc_nome" type="text" autocomplete="off" maxlength="80">
+    <div id="sc_date" class="griglia2"></div>
+    <p class="muted piccolo" data-t="sc_ed"></p>
+    <p id="sc_err" class="ko"></p>
+    <div class="row">
+      <button id="sc_aggiungi" type="button"></button>
+      <button id="sc_annulla" type="button" class="sec nascosto" data-t="sc_annulla"></button>
+    </div>
+  </div>
+  <p id="sc_conta" class="muted conta"></p>
+  <p id="sc_aiuti_riga" class="aiuti nascosto"></p>
+  <div id="sc_lista"></div>
+</section>
+
+<section id="v_esporta" class="vista nascosto">
+  <div class="card">
+    <h2 data-t="h_ics"></h2>
+    <p class="muted" data-t="ics_spiega"></p>
+    <label class="spunta"><input id="ics_futuri" type="checkbox" checked> <span data-t="ics_futuri"></span></label>
+    <div class="row"><button id="ics_scarica" type="button" data-t="ics_scarica"></button></div>
+    <p id="ics_ok" class="ok" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <h2 data-t="h_stampa"></h2>
+    <p class="muted" data-t="stampa_spiega"></p>
+    <label class="lab" for="stampa_modo" data-t="l_stampa_modo"></label>
+    <select id="stampa_modo">
+      <option value="mesi" data-t="stampa_mesi"></option>
+      <option value="unica" data-t="stampa_unica"></option>
+    </select>
+    <div class="row" style="margin-top:12px"><button id="stampa" type="button" data-t="stampa"></button></div>
+  </div>
+</section>
+
+</div></main>
+<footer class="app"><div class="in"></div></footer>
+<script>
+const CONFIG = {"titolo": "Your Family’s College Calendar", "testi": {"etichetta": "Extra 3", "per_lettori": "For readers of", "memoria": "Dates you add stay on this device.", "intro": "The steps of Chapter 16, month by month, from sophomore year to May 1, for your kid’s graduation year. Add your schools’ deadlines, then put everything on your phone’s calendar. Why each step matters is in the book.", "l_anno": "Your kid’s high school graduation year", "anno_vuoto": "Choose a year", "anno_opzione": "Class of {G} · {grado} in {SY}", "anno_opzione_semplice": "Class of {G}", "g12": "senior", "g11": "junior", "g10": "sophomore", "g9": "freshman", "g8": "8th grader", "tab_mese": "This month", "tab_mesi": "Month by month", "tab_scuole": "Your schools", "tab_esporta": "Phone calendar & print", "mese_titolo": "This month: {M}", "mese_sotto": "{F}, class of {G}", "mese_vuoto": "No dates due this month. Next up, {M}:", "mese_inizio": "The calendar starts in September {Y}. The first steps:", "mese_fine": "This calendar ended on May 1, {G}.", "scegli_prima": "Pick your kid’s graduation year above, and the steps for this month appear here.", "fase_prima": "Before sophomore year", "fase_10": "Sophomore year", "fase_11": "Junior year", "fase_12": "Senior year", "fase_dopo": "After May 1", "h_mesi": "Month by month", "mesi_spiega": "The calendar starts from this month. Each month carries its year for your kid. The steps follow Chapter 16, official dates show their source, and your schools’ dates are marked “Your date.”", "stampa_titolo": "Your Family’s College Calendar · Class of {G}", "h_scuole": "Your schools", "scuole_spiega": "Up to 10 schools from your final list, with the plan and date written beside each name (section 15.2). Leave blank the dates a school doesn’t have.", "l_sc_nome": "School name", "sc_ed": "Early decision is binding: read section 15.2 before anyone signs.", "sc_aggiungi": "Add this school", "sc_salva": "Save changes", "sc_annulla": "Cancel", "sc_err_nome": "Write the school’s name first.", "sc_err_data": "Add at least one date for this school.", "sc_err_max": "Your list already has {N} schools, the most this calendar holds. Delete one to add another.", "sc_salvata": "Saved on this device.", "sc_conta": "{n} of {N} schools", "sc_aiuti": "Earliest aid date on your list: {D} ({S}). Plan around this one (section 16.2).", "sc_modifica": "Edit", "sc_togli": "Delete", "sc_togli_titolo": "Delete {S}?", "sc_togli_testo": "Its dates leave the calendar on this device.", "sc_togli_si": "Delete", "sc_togli_no": "Keep", "h_ics": "Put it on your phone’s calendar", "ics_spiega": "One file with every step and every date for your kid’s year. On a phone, open the file and add the events to your calendar; on a computer, import it into Google Calendar, Outlook, or Apple Calendar. Each school deadline, the FAFSA and CSS Profile openings, and May 1 come with a reminder one week before, shown by your calendar.", "ics_futuri": "Only from this month on", "ics_scarica": "Download the calendar file (.ics)", "ics_ok": "Calendar file ready: {n} events for the class of {G}.", "ics_no_anno": "Pick the graduation year first.", "ics_nome": "College calendar · Class of {G}", "ics_file": "college-calendar-class-of-{G}.ics", "h_stampa": "Print the calendar", "stampa_spiega": "Prints the month-by-month view, with your schools’ dates.", "l_stampa_modo": "Layout", "stampa_mesi": "One page per month", "stampa_unica": "Everything in one list", "stampa": "Print", "pill_ufficiale": "Official date", "pill_anticipated": "Anticipated", "pill_projected": "Projected", "pill_scuola": "Your date", "pill_controlla": "Check the official site", "fonte": "Source:", "fonti": "Sources:", "finestra": "Window: {R}.", "finestra_controlla": "The {Y} window: check the official site.", "test_iscrizione": "register by {D}", "test_reg": "Registration deadline for the {T} test date of {D}", "test_data": "{T} test date", "promemoria_testo": "In one week: {T}", "mostra_prima": "Show earlier months ({n})", "nascondi_prima": "Hide earlier months", "test_controlla": "SAT and ACT dates for {Y}: read each calendar when it comes out, and register before each deadline.", "nel_libro": "In the book:"}, "avvertenza": "Always confirm each deadline on the college’s own site.", "non_affiliato": "Not affiliated with any college listed or with the U.S. Department of Education.", "id": "net-price-guide-to-500-c-b3", "lingua": "en", "libro": "Net-Price Guide to 500+ Colleges", "autore": "Joanna M. Kettering", "colori": {"accento": "#1F3A5F", "secondo": "#D9922E"}, "codice_impronta": null};
+const DATI = {"mesi": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], "max_scuole": 10, "tipi": [{"id": "ea", "nome": "Early action"}, {"id": "ed1", "nome": "Early decision I"}, {"id": "ed2", "nome": "Early decision II"}, {"id": "rd", "nome": "Regular decision"}, {"id": "merito", "nome": "Merit scholarship deadline"}, {"id": "aiuti", "nome": "Aid priority date (FAFSA or CSS Profile)"}, {"id": "audizione", "nome": "Audition or portfolio"}], "fonti": {"fsa_handbook": {"nome": "Federal Student Aid Handbook 2027–28, Application and Verification Guide, Ch. 2", "url": "https://fsapartners.ed.gov/knowledge-center/fsa-handbook/2027-2028/application-and-verification-guide/ch2-filling-out-fafsa-form"}, "fsa_scadenze": {"nome": "Federal Student Aid, FAFSA Application Deadlines", "url": "https://studentaid.gov/apply-for-aid/fafsa/fafsa-deadlines"}, "fsa_apertura": {"nome": "Federal Student Aid, Electronic Announcement APP-26-10 (updated Sept. 23, 2026)", "url": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-07-21/2027-28-fafsa-beta-testing-plan-updated-sept-23-2026"}, "css": {"nome": "College Board, About CSS Profile", "url": "https://cssprofile.collegeboard.org/about"}, "css_scuole": {"nome": "College Board, How do I know if my school requires the CSS Profile?", "url": "https://cssprofile.collegeboard.org/help-center/how-do-i-know-if-my-school-requires-css-profile"}, "psat": {"nome": "College Board, Why Take PSAT-Related Assessments", "url": "https://satsuite.collegeboard.org/in-school-assessments/why-take-psat-related-assessments"}, "sat": {"nome": "College Board, SAT Suite Test Dates and Deadlines", "url": "https://satsuite.collegeboard.org/sat/dates-deadlines"}, "act": {"nome": "ACT, ACT Exam Test Dates and Deadlines", "url": "https://www.act.org/content/act/en/products-and-services/the-act/registration/test-dates.html"}, "act_reg": {"nome": "ACT, Register for the ACT", "url": "https://www.act.org/content/act/en/products-and-services/the-act/registration.html"}, "nacac": {"nome": "NACAC, Guide to Ethical Practice in College Admission, 2026", "url": "https://www.nacacnet.org/wp-content/uploads/NACAC-Guide-to-Ethical-Practice-in-College-Admission.pdf"}}, "passi": [{"id": "s01", "m": 9, "a": -3, "testo": "Find out which tests the high school gives: PSAT/NMSQT in the fall, PSAT 10 in the spring.", "sez": "Section 16.1", "fonte": "psat"}, {"id": "s02", "m": 10, "a": -3, "testo": "PSAT/NMSQT, if the school gives it to 10th graders. A sophomore score is a first reading.", "sez": "Section 16.1", "finestra": "psat_autunno"}, {"id": "s03", "m": 11, "a": -3, "m2": 12, "testo": "No dates due. Read Chapters 1 to 4.", "sez": "Chapters 1–4"}, {"id": "s04", "m": 1, "g": 1, "a": -2, "testo": "First day of {G-2}, the tax year your {G}–{g+1} FAFSA will read (the prior-prior tax year).", "sez": "Sections 16.1 and 3.4", "fonte": "fsa_handbook", "tipo": "ufficiale"}, {"id": "s05", "m": 2, "a": -2, "testo": "Plan junior-year courses, with course rigor and GPA in view.", "sez": "Section 14.1"}, {"id": "s06", "m": 3, "a": -2, "m2": 5, "testo": "PSAT 10 at school.", "sez": "Section 16.1", "finestra": "psat10"}, {"id": "s07", "m": 6, "a": -2, "m2": 8, "testo": "The 30-day plan: Worksheets A1 to A5 and a final list, dated.", "sez": "Chapter 13"}, {"id": "s08", "m": 9, "a": -2, "testo": "One full-length practice test of the SAT and one of the ACT, against the final list. Outside awards open to juniors go on this page.", "sez": "Sections 14.2 and 10.2"}, {"id": "s09", "m": 10, "a": -2, "testo": "PSAT/NMSQT; National Merit entry requirements read first.", "sez": "Section 16.1", "finestra": "psat_autunno"}, {"id": "s10", "m": 12, "g": 31, "a": -2, "testo": "Last day of {G-2}, the tax year your {G}–{g+1} FAFSA will read.", "sez": "Section 16.1", "fonte": "fsa_handbook", "tipo": "ufficiale"}, {"id": "s11", "m": 12, "a": -2, "m2": 1, "a2": -1, "testo": "If Day 1 of the 30-day plan falls here: register for a spring test first, then run the 30-day plan.", "sez": "Section 16.1 and Chapter 13"}, {"id": "s12", "m": 5, "a": -1, "m2": 6, "testo": "Visits begin, after the final list.", "sez": "Section 15.1"}, {"id": "s13", "m": 7, "a": -1, "testo": "The last test date that still leaves two months before your earliest college and scholarship deadline, as ACT advises.", "sez": "Sections 16.1 and 14.2", "fonte": "act_reg"}, {"id": "s14", "m": 8, "a": -1, "testo": "Read each college’s deadlines again and check whether it asks for the CSS Profile. Teachers get the final list and the dates.", "sez": "Sections 15.2, 16.1 and 14.3", "fonte": "css_scuole"}, {"id": "s15", "m": 9, "a": -1, "testo": "A fall test still has a place, and so does a retake.", "sez": "Section 16.2"}, {"id": "s16", "m": 10, "a": -1, "testo": "FAFSA {G}–{g+1}: it opens on the date announced that year. File it as soon as it opens.", "sez": "Section 16.2", "fonte": "fsa_scadenze", "tipo": "controlla", "se_fafsa_ignota": true, "promemoria": true}, {"id": "s17", "m": 10, "g": 1, "a": -1, "testo": "CSS Profile opens (from October 1 each year), for the colleges on your list that ask for it. Submit by midnight Eastern Time on your earliest priority date.", "sez": "Section 16.2", "fonte": "css", "tipo": "ufficiale", "promemoria": true}, {"id": "s18", "m": 11, "a": -1, "m2": 2, "a2": 0, "testo": "The applications, each under the plan and date on your final list.", "sez": "Sections 16.2 and 15.2"}, {"id": "s19", "m": 12, "a": -1, "m2": 1, "a2": 0, "testo": "Admission letters arrive on each college’s calendar; each one goes on the sheet as it arrives.", "sez": "Sections 16.2 and 15.3"}, {"id": "s20", "m": 3, "a": 0, "testo": "Each aid offer goes on Worksheet A6 as it arrives.", "sez": "Section 16.2 and Chapter 17"}, {"id": "s21", "m": 4, "a": 0, "testo": "Offers compared on Worksheet A6.", "sez": "Chapter 17"}, {"id": "s22", "m": 5, "g": 1, "a": 0, "testo": "May 1, {G}: one enrollment deposit, at the college the sheet and your kid chose. Under early decision, the deposit runs on the college’s own clock.", "sez": "Sections 16.2 and 15.2", "fonte": "nacac", "tipo": "ufficiale", "promemoria": true}], "finestre": [{"tipo": "psat_autunno", "inizio": "2026-10-01", "fine": "2026-10-30", "fonte": "sat"}, {"tipo": "psat10", "inizio": "2027-03-01", "fine": "2027-04-30", "fonte": "sat"}], "fonte_finestre": "sat", "fafsa": [{"classe": 2027, "data": "2026-09-23", "testo": "FAFSA 2027–28 opened to the public on September 23, 2026. File it as soon as it opens.", "sez": "Section 16.2", "fonte": "fsa_apertura", "promemoria": true}], "test": [{"id": "act-2027-02-27", "nome": "ACT", "data": "2027-02-27", "iscrizione": "2027-01-22", "stato": "ufficiale", "fonte": "act"}, {"id": "satsd-2027", "nome": "SAT School Day, at schools that give it", "data": "2027-03-01", "fine": "2027-04-30", "stato": "ufficiale", "fonte": "sat"}, {"id": "sat-2027-03-06", "nome": "SAT", "data": "2027-03-06", "iscrizione": "2027-02-19", "stato": "ufficiale", "fonte": "sat"}, {"id": "act-2027-04-10", "nome": "ACT", "data": "2027-04-10", "iscrizione": "2027-03-05", "stato": "ufficiale", "fonte": "act"}, {"id": "sat-2027-05-01", "nome": "SAT", "data": "2027-05-01", "iscrizione": "2027-04-16", "stato": "ufficiale", "fonte": "sat"}, {"id": "sat-2027-06-05", "nome": "SAT", "data": "2027-06-05", "iscrizione": "2027-05-21", "stato": "ufficiale", "fonte": "sat"}, {"id": "act-2027-06-12", "nome": "ACT", "data": "2027-06-12", "iscrizione": "2027-05-07", "stato": "ufficiale", "fonte": "act"}, {"id": "act-2027-07-10", "nome": "ACT", "data": "2027-07-10", "iscrizione": "2027-06-04", "stato": "ufficiale", "fonte": "act"}, {"id": "sat-2027-08-28", "nome": "SAT", "data": "2027-08-28", "stato": "anticipated", "fonte": "sat"}, {"id": "act-2027-09-11", "nome": "ACT", "data": "2027-09-11", "stato": "projected", "fonte": "act"}, {"id": "sat-2027-09-18", "nome": "SAT", "data": "2027-09-18", "stato": "anticipated", "fonte": "sat"}, {"id": "sat-2027-10-09", "nome": "SAT", "data": "2027-10-09", "stato": "anticipated", "fonte": "sat"}, {"id": "act-2027-10-16", "nome": "ACT", "data": "2027-10-16", "stato": "projected", "fonte": "act"}, {"id": "sat-2027-11-06", "nome": "SAT", "data": "2027-11-06", "stato": "anticipated", "fonte": "sat"}, {"id": "sat-2027-12-04", "nome": "SAT", "data": "2027-12-04", "stato": "anticipated", "fonte": "sat"}, {"id": "act-2027-12-11", "nome": "ACT", "data": "2027-12-11", "stato": "projected", "fonte": "act"}]};
+// Base comune delle web app dei bonus: testi, salvataggio nel browser, codice d'accesso, finestre (mai alert/confirm).
+"use strict";
+const T = (k, d) => (CONFIG.testi && CONFIG.testi[k] !== undefined ? CONFIG.testi[k] : d);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CHIAVE = "bonus:" + (CONFIG.id || "app");
+const Memoria = {
+  leggi(k, d) { try { const v = localStorage.getItem(CHIAVE + ":" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  scrivi(k, v) { try { localStorage.setItem(CHIAVE + ":" + k, JSON.stringify(v)); } catch (e) { /* senza memoria: si lavora lo stesso */ } },
+  togli(k) { try { localStorage.removeItem(CHIAVE + ":" + k); } catch (e) { /* niente */ } },
+};
+// FNV-1a 32 bit con sale: non è una serratura, è un deterrente (il codice non sta in chiaro nel file).
+function impronta(s) {
+  s = (CONFIG.id || "") + "|" + String(s).trim().toUpperCase().replace(/\s+/g, "");
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16);
+}
+function finestra(titolo, testo, bottoni) {
+  return new Promise((ok) => {
+    const m = document.createElement("div");
+    m.className = "modale";
+    m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><h2>${esc(titolo)}</h2><p>${esc(testo)}</p><div class="row"></div></div>`;
+    const r = $(".row", m);
+    bottoni.forEach(([etichetta, valore, classe]) => {
+      const b = document.createElement("button");
+      b.textContent = etichetta; if (classe) b.className = classe;
+      b.onclick = () => { m.remove(); ok(valore); };
+      r.appendChild(b);
+    });
+    document.body.appendChild(m);
+    $("button", m).focus();
+  });
+}
+function intestazione() {
+  document.documentElement.lang = CONFIG.lingua || "en";
+  document.title = CONFIG.titolo;
+  if (CONFIG.colori) {
+    if (CONFIG.colori.accento) document.documentElement.style.setProperty("--acc", CONFIG.colori.accento);
+    if (CONFIG.colori.secondo) document.documentElement.style.setProperty("--sec", CONFIG.colori.secondo);
+  }
+  $("header.app .et").textContent = T("etichetta", "Extra content");
+  $("header.app h1").textContent = CONFIG.titolo;
+  $("header.app .sub").innerHTML = esc(T("per_lettori", "For readers of")) + " <i>" + esc(CONFIG.libro) + "</i>" + (CONFIG.autore ? " · " + esc(CONFIG.autore) : "");
+  const f = $("footer.app .in");
+  f.innerHTML = "";
+  [CONFIG.avvertenza, CONFIG.non_affiliato, T("memoria", "Your progress is saved only in this browser, on this device.")]
+    .filter(Boolean).forEach((t) => { const p = document.createElement("p"); p.textContent = t; f.appendChild(p); });
+}
+function porta(avvia) {
+  intestazione();
+  if (!CONFIG.codice_impronta || Memoria.leggi("aperta", false) === CONFIG.codice_impronta) { avvia(); return; }
+  const p = document.createElement("section");
+  p.id = "porta";
+  p.innerHTML = `<div class="card"><h2>${esc(T("codice_titolo", "Enter your access code"))}</h2>
+    <p class="muted">${esc(T("codice_dove", "You will find the code inside your copy of the book."))}</p>
+    <label class="lab" for="codice">${esc(T("codice_etichetta", "Access code"))}</label>
+    <input id="codice" type="text" autocomplete="off" autocapitalize="characters">
+    <p id="codice_err" class="ko nascosto">${esc(T("codice_errato", "This code doesn't match. Check it in the book and try again."))}</p>
+    <div class="row" style="margin-top:12px"><button id="codice_ok">${esc(T("codice_apri", "Open"))}</button></div></div>`;
+  $("main .in").prepend(p);
+  const prova = () => {
+    if (impronta($("#codice").value) === CONFIG.codice_impronta) { Memoria.scrivi("aperta", CONFIG.codice_impronta); p.remove(); avvia(); }
+    else { $("#codice_err").classList.remove("nascosto"); }
+  };
+  $("#codice_ok").onclick = prova;
+  $("#codice").addEventListener("keydown", (e) => { if (e.key === "Enter") prova(); });
+  $("#codice").focus();
+}
+function mescola(a, rnd = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// Your Family's College Calendar: the steps of Chapter 16, month by month, for one graduation year,
+// plus the family's own school deadlines. The .ics file is built in the browser; nothing leaves the device.
+const MESI = DATI.mesi;
+const BREVI = MESI.map((m) => m.slice(0, 3));
+let ultimoIcs = "";      // the last calendar file built (also read by the tests)
+let modifica = null;     // index of the school being edited
+let mostraPrima = false; // month by month: months already past are hidden until the reader asks for them
+
+// --- dates ---------------------------------------------------------------------------------------------------
+const gd = (s) => { const p = String(s).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const ymd = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+const lungo = (d) => MESI[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+const meseAnno = (d) => MESI[d.getMonth()] + " " + d.getFullYear();
+const km = (d) => d.getFullYear() * 12 + d.getMonth();
+const fineMese = (y, m0) => new Date(y, m0 + 1, 0);
+const oggi = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const fmt = (t, o) => String(t).replace(/\{(\w+)\}/g, (x, k) => (o[k] !== undefined ? o[k] : x));
+// {G} = graduation year, {G-2} = two years before; lowercase {g+1} = the same year in two digits (2028–29)
+const sost = (t, G) => String(t).replace(/\{([Gg])([+-]\d)?\}/g, (x, l, o) => { const y = G + (o ? Number(o) : 0); return l === "g" ? String(y).slice(2) : String(y); });
+const anno = () => { const a = Memoria.leggi("anno", null); return a ? Number(a) : null; };
+const scuole = () => Memoria.leggi("scuole", []);
+
+function intervallo(a, b) {
+  if (!b || +a === +b) return lungo(a);
+  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return MESI[a.getMonth()] + " " + a.getDate() + "–" + b.getDate() + ", " + a.getFullYear();
+  return MESI[a.getMonth()] + " " + a.getDate() + "–" + MESI[b.getMonth()] + " " + b.getDate() + ", " + b.getFullYear();
+}
+function periodo(v) { // the short label on the left of each line
+  if (v.giorno) {
+    if (+v.inizio === +v.fine) return BREVI[v.inizio.getMonth()] + " " + v.inizio.getDate();
+    if (v.inizio.getMonth() === v.fine.getMonth()) return BREVI[v.inizio.getMonth()] + " " + v.inizio.getDate() + "–" + v.fine.getDate();
+    return BREVI[v.inizio.getMonth()] + " " + v.inizio.getDate() + "–" + BREVI[v.fine.getMonth()] + " " + v.fine.getDate();
+  }
+  if (km(v.inizio) === km(v.fine)) return BREVI[v.inizio.getMonth()];
+  return BREVI[v.inizio.getMonth()] + "–" + BREVI[v.fine.getMonth()];
+}
+function periodoLungo(v) {
+  if (v.giorno) return intervallo(v.inizio, v.fine);
+  if (km(v.inizio) === km(v.fine)) return meseAnno(v.inizio);
+  if (v.inizio.getFullYear() === v.fine.getFullYear()) return MESI[v.inizio.getMonth()] + "–" + meseAnno(v.fine);
+  return meseAnno(v.inizio) + "–" + meseAnno(v.fine);
+}
+// sophomore year runs from September of G-3, junior from September of G-2, senior from September of G-1 to May 1 of G
+function fase(d, G) {
+  if (d > new Date(G, 4, 1)) return T("fase_dopo", "After May 1");
+  if (d >= new Date(G - 1, 8, 1)) return T("fase_12", "Senior year");
+  if (d >= new Date(G - 2, 8, 1)) return T("fase_11", "Junior year");
+  if (d >= new Date(G - 3, 8, 1)) return T("fase_10", "Sophomore year");
+  return T("fase_prima", "Before sophomore year");
+}
+function annoScolastico(d) { const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; return y + "–" + String(y + 1).slice(2); }
+
+// --- the calendar for one graduation year (G = the year the kid finishes high school and starts college) -----
+function voci(G) {
+  const out = [];
+  DATI.passi.forEach((p) => {
+    if (p.se_fafsa_ignota && DATI.fafsa.some((f) => f.classe === G)) return;
+    const y1 = G + p.a;
+    const inizio = new Date(y1, p.m - 1, p.g || 1);
+    const y2 = G + (p.a2 !== undefined ? p.a2 : p.a);
+    const fine = p.g ? inizio : fineMese(y2, (p.m2 || p.m) - 1);
+    const v = { id: p.id, inizio, fine, giorno: !!p.g, testo: sost(p.testo, G), sez: p.sez, fonti: p.fonte ? [p.fonte] : [], tipo: p.tipo || "passo", promemoria: !!p.promemoria };
+    if (p.finestra) {
+      const f = DATI.finestre.find((w) => w.tipo === p.finestra && gd(w.inizio).getFullYear() === y1);
+      if (f) { v.nota = fmt(T("finestra", "Window: {R}."), { R: intervallo(gd(f.inizio), gd(f.fine)) }); v.fonti = [f.fonte]; v.tipo = "ufficiale"; }
+      else { v.nota = fmt(T("finestra_controlla", "The {Y} window: check the official site."), { Y: y1 }); v.fonti = [DATI.fonte_finestre]; v.tipo = "controlla"; }
+    }
+    out.push(v);
+  });
+  DATI.fafsa.filter((f) => f.classe === G).forEach((f) => {
+    const d = gd(f.data);
+    out.push({ id: "fafsa-" + G, inizio: d, fine: d, giorno: true, testo: f.testo, sez: f.sez, fonti: [f.fonte], tipo: "ufficiale", promemoria: !!f.promemoria });
+  });
+  // test dates: only the ones the book gives, and only in the kid's junior spring and senior fall (year G-1)
+  const test = DATI.test.filter((t) => gd(t.data).getFullYear() === G - 1);
+  test.forEach((t) => {
+    const d = gd(t.data);
+    const v = { id: t.id, inizio: d, fine: t.fine ? gd(t.fine) : d, giorno: true, testo: t.fine ? t.nome : fmt(T("test_data", "{T} test date"), { T: t.nome }), sez: "Section 16.1", fonti: [t.fonte], tipo: t.stato };
+    if (t.iscrizione) v.testo += ": " + fmt(T("test_iscrizione", "register by {D}"), { D: lungo(gd(t.iscrizione)) });
+    out.push(v);
+    if (t.iscrizione) {
+      const r = gd(t.iscrizione);
+      out.push({ id: t.id + "-reg", inizio: r, fine: r, giorno: true, testo: fmt(T("test_reg", "Registration deadline for the {T} test date of {D}"), { T: t.nome, D: lungo(d) }), sez: "Section 16.1", fonti: [t.fonte], tipo: "ufficiale" });
+    }
+  });
+  if (!test.length) {
+    out.push({ id: "test-" + (G - 1), inizio: new Date(G - 1, 0, 1), fine: fineMese(G - 1, 0), giorno: false,
+      testo: fmt(T("test_controlla", "SAT and ACT dates for {Y}: read each calendar when it comes out, and register before each deadline."), { Y: G - 1 }),
+      sez: "Section 16.1", fonti: ["sat", "act"], tipo: "controlla" });
+  }
+  scuole().forEach((s, i) => {
+    DATI.tipi.forEach((t) => {
+      const x = s.date && s.date[t.id];
+      if (!x) return;
+      const d = gd(x);
+      out.push({ id: "sc" + (i + 1) + "-" + t.id, inizio: d, fine: d, giorno: true, testo: s.nome + " · " + t.nome, sez: "", fonti: [], tipo: "scuola", promemoria: true });
+    });
+  });
+  // month by month; inside a month, the month-long steps first, then the dates in order
+  return out.sort((a, b) => km(a.inizio) - km(b.inizio) || (a.giorno - b.giorno) || (a.inizio - b.inizio));
+}
+
+// --- drawing -----------------------------------------------------------------------------------------------
+function pill(tipo) {
+  const k = { ufficiale: "pill_ufficiale", anticipated: "pill_anticipated", projected: "pill_projected", scuola: "pill_scuola", controlla: "pill_controlla" }[tipo];
+  return k ? '<span class="pill p-' + esc(tipo) + '">' + esc(T(k, "")) + "</span> " : "";
+}
+function rigaVoce(v) {
+  const fonti = v.fonti.map((k) => DATI.fonti[k]).filter(Boolean);
+  const link = fonti.map((f) => '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.nome) + "</a>").join("; ");
+  const meta = [];
+  if (v.sez) meta.push(esc(T("nel_libro", "In the book:")) + " " + esc(v.sez));
+  if (link) meta.push(esc(fonti.length > 1 ? T("fonti", "Sources:") : T("fonte", "Source:")) + " " + link);
+  return '<li class="voce t-' + esc(v.tipo) + '" data-id="' + esc(v.id) + '"><div class="quando">' + esc(periodo(v)) + "</div>" +
+    '<div class="cosa"><p>' + esc(v.testo) + (v.nota ? ' <span class="nota">' + esc(v.nota) + "</span>" : "") + "</p>" +
+    (meta.length || v.tipo !== "passo" ? '<p class="meta">' + pill(v.tipo) + meta.join(" · ") + "</p>" : "") + "</div></li>";
+}
+
+function disegnaMesi() {
+  const G = anno();
+  const box = $("#calendario");
+  if (!G) { box.innerHTML = '<div class="card"><p class="muted">' + esc(T("scegli_prima", "")) + "</p></div>"; return; }
+  const k0 = km(oggi());
+  const tutte = voci(G);
+  const prima = tutte.filter((v) => km(v.fine) < k0);
+  const lista = mostraPrima ? tutte : tutte.filter((v) => km(v.fine) >= k0);
+  const b = $("#mostra_prima");
+  b.classList.toggle("nascosto", !prima.length);
+  b.textContent = mostraPrima ? T("nascondi_prima", "Hide earlier months") : fmt(T("mostra_prima", "Show earlier months ({n})"), { n: new Set(prima.map((v) => km(v.inizio))).size });
+  let html = '<h2 class="stampa-titolo">' + esc(fmt(T("stampa_titolo", "Your Family’s College Calendar · Class of {G}"), { G })) + "</h2>";
+  let fasePrima = null;
+  let mese = null;
+  lista.forEach((v) => {
+    const k = km(v.inizio);
+    if (k !== mese) {
+      if (mese !== null) html += "</ul></div>";
+      const f = fase(v.inizio, G);
+      if (f !== fasePrima) { html += '<h3 class="fase">' + esc(f + " · " + annoScolastico(v.inizio)) + "</h3>"; fasePrima = f; }
+      html += '<div class="card mese"><h3>' + esc(meseAnno(v.inizio)) + '</h3><ul class="voci">';
+      mese = k;
+    }
+    html += rigaVoce(v);
+  });
+  if (mese !== null) html += "</ul></div>";
+  box.innerHTML = html;
+}
+
+function disegnaMese() {
+  const G = anno();
+  const nota = $("#mese_nota");
+  nota.classList.add("nascosto");
+  if (!G) {
+    $("#mese_titolo").textContent = fmt(T("mese_titolo", "This month: {M}"), { M: meseAnno(oggi()) });
+    $("#mese_sotto").textContent = T("scegli_prima", "");
+    $("#mese_lista").innerHTML = "";
+    return;
+  }
+  const d = oggi();
+  const k = km(d);
+  const lista = voci(G);
+  $("#mese_titolo").textContent = fmt(T("mese_titolo", "This month: {M}"), { M: meseAnno(d) });
+  $("#mese_sotto").textContent = fmt(T("mese_sotto", "{F}, class of {G}"), { F: fase(d, G), G });
+  let qui = lista.filter((v) => km(v.inizio) <= k && km(v.fine) >= k);
+  if (!qui.length) {
+    const dopo = lista.filter((v) => km(v.inizio) > k);
+    nota.classList.remove("nascosto");
+    if (dopo.length) {
+      const k2 = km(dopo[0].inizio);
+      qui = dopo.filter((v) => km(v.inizio) === k2);
+      nota.textContent = k < km(new Date(G - 3, 8, 1))
+        ? fmt(T("mese_inizio", "The calendar starts in September {Y}. The first steps:"), { Y: G - 3 })
+        : fmt(T("mese_vuoto", "No dates due this month. Next up, {M}:"), { M: meseAnno(dopo[0].inizio) });
+    } else {
+      nota.textContent = fmt(T("mese_fine", "This calendar ended on May 1, {G}."), { G });
+    }
+  }
+  $("#mese_lista").innerHTML = qui.map(rigaVoce).join("");
+}
+
+// --- the graduation year -------------------------------------------------------------------------------------
+function classiPossibili() {
+  const d = oggi();
+  const primo = d > new Date(d.getFullYear(), 4, 1) ? d.getFullYear() + 1 : d.getFullYear(); // this year's seniors
+  const out = [];
+  for (let g = primo; g <= primo + 4; g++) out.push(g);
+  const a = anno();
+  if (a && !out.includes(a)) out.push(a);
+  return out.sort((x, y) => x - y);
+}
+function riempiAnni() {
+  const d = oggi();
+  const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; // the school year in progress starts in y
+  const sel = $("#anno");
+  const gradi = { 12: "g12", 11: "g11", 10: "g10", 9: "g9", 8: "g8" };
+  let html = '<option value="">' + esc(T("anno_vuoto", "Choose a year")) + "</option>";
+  classiPossibili().forEach((G) => {
+    const g = 12 - (G - (y + 1));
+    const testo = gradi[g]
+      ? fmt(T("anno_opzione", "Class of {G} · {grado} in {SY}"), { G, grado: T(gradi[g], ""), SY: y + "–" + String(y + 1).slice(2) })
+      : fmt(T("anno_opzione_semplice", "Class of {G}"), { G });
+    html += '<option value="' + G + '">' + esc(testo) + "</option>";
+  });
+  sel.innerHTML = html;
+  sel.value = anno() ? String(anno()) : "";
+}
+
+// --- the schools ---------------------------------------------------------------------------------------------
+function campiScuola() {
+  $("#sc_date").innerHTML = DATI.tipi.map((t) =>
+    '<div><label class="lab" for="sc_' + esc(t.id) + '">' + esc(t.nome) + '</label><input id="sc_' + esc(t.id) + '" type="date"></div>').join("");
+}
+function pulisciScuola() {
+  $("#sc_nome").value = "";
+  DATI.tipi.forEach((t) => { $("#sc_" + t.id).value = ""; });
+  modifica = null;
+  $("#sc_aggiungi").textContent = T("sc_aggiungi", "Add this school");
+  $("#sc_annulla").classList.add("nascosto");
+}
+function salvaScuola() {
+  const err = $("#sc_err");
+  err.className = "ko";
+  const nome = $("#sc_nome").value.trim();
+  const date = {};
+  DATI.tipi.forEach((t) => { const x = $("#sc_" + t.id).value; if (/^\d{4}-\d{2}-\d{2}$/.test(x)) date[t.id] = x; });
+  const lista = scuole();
+  if (modifica === null && lista.length >= DATI.max_scuole) { err.textContent = fmt(T("sc_err_max", ""), { N: DATI.max_scuole }); return; }
+  if (!nome) { err.textContent = T("sc_err_nome", "Write the school’s name first."); return; }
+  if (!Object.keys(date).length) { err.textContent = T("sc_err_data", "Add at least one date for this school."); return; }
+  if (modifica === null) lista.push({ nome, date }); else lista[modifica] = { nome, date };
+  Memoria.scrivi("scuole", lista);
+  pulisciScuola();
+  err.className = "ok";
+  err.textContent = T("sc_salvata", "Saved on this device.");
+  disegnaScuole();
+}
+function disegnaScuole() {
+  const lista = scuole();
+  $("#sc_conta").textContent = fmt(T("sc_conta", "{n} of {N} schools"), { n: lista.length, N: DATI.max_scuole });
+  $("#sc_lista").innerHTML = lista.map((s, i) => '<div class="card scuola" data-i="' + i + '"><h3>' + esc(s.nome) + "</h3><ul>" +
+    DATI.tipi.filter((t) => s.date && s.date[t.id]).map((t) => "<li><span>" + esc(t.nome) + ":</span> " + esc(lungo(gd(s.date[t.id]))) + "</li>").join("") +
+    '</ul><div class="row"><button type="button" class="ghost sc_mod">' + esc(T("sc_modifica", "Edit")) +
+    '</button><button type="button" class="ghost sc_tog">' + esc(T("sc_togli", "Delete")) + "</button></div></div>").join("");
+  $$("#sc_lista .sc_mod").forEach((b) => { b.onclick = () => modificaScuola(Number(b.closest(".scuola").dataset.i)); });
+  $$("#sc_lista .sc_tog").forEach((b) => { b.onclick = () => togliScuola(Number(b.closest(".scuola").dataset.i)); });
+  // the earliest aid date on the list is the one to plan for (section 16.2)
+  const aiuti = lista.filter((s) => s.date && s.date.aiuti).sort((a, b) => gd(a.date.aiuti) - gd(b.date.aiuti));
+  const riga = $("#sc_aiuti_riga");
+  riga.classList.toggle("nascosto", !aiuti.length);
+  riga.textContent = aiuti.length ? fmt(T("sc_aiuti", ""), { D: lungo(gd(aiuti[0].date.aiuti)), S: aiuti[0].nome }) : "";
+}
+function modificaScuola(i) {
+  const s = scuole()[i];
+  if (!s) return;
+  modifica = i;
+  $("#sc_nome").value = s.nome;
+  DATI.tipi.forEach((t) => { $("#sc_" + t.id).value = (s.date && s.date[t.id]) || ""; });
+  $("#sc_aggiungi").textContent = T("sc_salva", "Save changes");
+  $("#sc_annulla").classList.remove("nascosto");
+  $("#sc_err").textContent = "";
+  $("#sc_nome").focus();
+}
+async function togliScuola(i) {
+  const s = scuole()[i];
+  if (!s) return;
+  const si = await finestra(fmt(T("sc_togli_titolo", "Delete {S}?"), { S: s.nome }), T("sc_togli_testo", ""),
+    [[T("sc_togli_si", "Delete"), true], [T("sc_togli_no", "Keep"), false, "sec"]]);
+  if (!si) return;
+  const lista = scuole();
+  lista.splice(i, 1);
+  Memoria.scrivi("scuole", lista);
+  if (modifica !== null) pulisciScuola();
+  $("#sc_err").textContent = "";
+  disegnaScuole();
+}
+
+// --- the calendar file (.ics, RFC 5545): all-day events, CRLF lines folded at 75 octets ----------------------
+const testoIcs = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+function piega(riga) {
+  const enc = new TextEncoder();
+  const pezzi = [];
+  let cur = "";
+  let n = 0;
+  for (const ch of riga) {
+    const b = enc.encode(ch).length;
+    if (n + b > 75) { pezzi.push(cur); cur = " "; n = 1; }
+    cur += ch;
+    n += b;
+  }
+  pezzi.push(cur);
+  return pezzi.join("\r\n");
+}
+function creaIcs(G, soloAvanti) {
+  const k = km(oggi());
+  const lista = voci(G).filter((v) => !soloAvanti || km(v.fine) >= k);
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  const righe = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Net-Price Guide to 500+ Colleges//Family College Calendar//EN",
+    "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + testoIcs(fmt(T("ics_nome", ""), { G }))];
+  lista.forEach((v) => {
+    const ini = v.giorno ? v.inizio : new Date(v.inizio.getFullYear(), v.inizio.getMonth(), 1);
+    const fine = v.giorno ? new Date(v.fine.getFullYear(), v.fine.getMonth(), v.fine.getDate() + 1) : new Date(ini.getFullYear(), ini.getMonth(), 2);
+    const titolo = (v.giorno ? "" : periodoLungo(v) + ": ") + v.testo;
+    const desc = [v.testo + (v.nota ? " " + v.nota : "")];
+    if (v.sez) desc.push(v.sez + ", " + CONFIG.libro);
+    v.fonti.map((x) => DATI.fonti[x]).filter(Boolean).forEach((f) => desc.push(f.nome + " " + f.url));
+    righe.push("BEGIN:VEVENT", "UID:" + G + "-" + v.id + "@family-college-calendar", "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + ymd(ini), "DTEND;VALUE=DATE:" + ymd(fine), "SUMMARY:" + testoIcs(titolo),
+      "DESCRIPTION:" + testoIcs(desc.join("\n")), "TRANSP:TRANSPARENT");
+    // a reminder one week before: the family's own deadlines, the FAFSA and CSS Profile openings, May 1
+    if (v.promemoria) righe.push("BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P7D", "DESCRIPTION:" + testoIcs(fmt(T("promemoria_testo", "In one week: {T}"), { T: v.testo })), "END:VALARM");
+    righe.push("END:VEVENT");
+  });
+  righe.push("END:VCALENDAR");
+  return { testo: righe.map(piega).join("\r\n") + "\r\n", n: lista.length };
+}
+function scaricaIcs() {
+  const G = anno();
+  const ok = $("#ics_ok");
+  if (!G) { ok.className = "ko"; ok.textContent = T("ics_no_anno", "Pick the graduation year first."); return; }
+  const r = creaIcs(G, $("#ics_futuri").checked);
+  ultimoIcs = r.testo;
+  const blob = new Blob([r.testo], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fmt(T("ics_file", "college-calendar-class-of-{G}.ics"), { G });
+  a.className = "nascosto";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  ok.className = "ok";
+  ok.textContent = fmt(T("ics_ok", ""), { n: r.n, G });
+}
+
+// --- views ---------------------------------------------------------------------------------------------------
+function vista(q) {
+  ["mese", "mesi", "scuole", "esporta"].forEach((k) => {
+    $("#v_" + k).classList.toggle("nascosto", k !== q);
+    $("#tab_" + k).classList.toggle("attiva", k === q);
+    $("#tab_" + k).setAttribute("aria-pressed", k === q ? "true" : "false");
+  });
+  if (q === "mese") disegnaMese();
+  if (q === "mesi") disegnaMesi();
+  if (q === "scuole") disegnaScuole();
+}
+function ridisegna() { disegnaMese(); disegnaMesi(); disegnaScuole(); }
+
+function avvia() {
+  $$("[data-t]").forEach((el) => { el.textContent = T(el.dataset.t, el.textContent); });
+  riempiAnni();
+  campiScuola();
+  pulisciScuola();
+  $("#anno").onchange = () => {
+    const v = $("#anno").value;
+    if (v) Memoria.scrivi("anno", Number(v)); else Memoria.togli("anno");
+    $("#ics_ok").textContent = "";
+    ridisegna();
+  };
+  ["mese", "mesi", "scuole", "esporta"].forEach((k) => { $("#tab_" + k).onclick = () => vista(k); });
+  $("#sc_aggiungi").onclick = salvaScuola;
+  $("#sc_annulla").onclick = () => { pulisciScuola(); $("#sc_err").textContent = ""; };
+  $("#ics_scarica").onclick = scaricaIcs;
+  $("#mostra_prima").onclick = () => { mostraPrima = !mostraPrima; disegnaMesi(); };
+  $("#stampa").onclick = () => {
+    document.body.classList.toggle("stampa-mesi", $("#stampa_modo").value === "mesi");
+    disegnaMesi();
+    window.print();
+  };
+  ridisegna();
+  vista("mese"); // the page opens on this month
+}
+
+porta(avvia);
+</script>
+</body></html>
